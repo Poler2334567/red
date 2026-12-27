@@ -1,0 +1,32 @@
+{
+  "manifest_version": 3,
+  "name": "Red Sync",
+  "version": "1.0",
+  "description": "Keeps the names of your Claude chats and projects up to date in the Red app on this computer.",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAzqxtxi2hekP0CBiKr2IjYaWbCevdCzz6GBo8vthtQhHHlv2Wl4+TCi1NWGKn03o9k4kH5W1LK1sjDl4/xeqiDO/bukvcGFnGLr8ncCNVTnTs8ummB6BzzfrF9G+aK/z9mqRhcQ+5d7VB9MeCe1ITjZcOp9pZqxxt+oigJd/Yil+EE/k35In1ptoaTzvKiyIvgScrwqHkul8a0jfjh8nq4M9/X+bGrrNKSq8jhZkftkPYKZGi97vCEAAHaoAnETqThjCTfoJLS2dxvl3w7vKFwEGhkIUopQM6BX3b3cZ7nG9hnj0RMbOBMsiH/NQbOJQvnwlyVRlImsdRinOCDgRIqwIDAQAB",
+  "icons": {
+    "16": "icon16.png",
+    "48": "icon48.png",
+    "128": "icon128.png"
+  },
+  "permissions": [
+    "nativeMessaging",
+    "storage"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "Sync Claude chats to Red"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://claude.ai/*"
+      ],
+      "js": [
+        "sync.js"
+      ]
+    }
+  ]
+}

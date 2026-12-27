@@ -1,0 +1,44 @@
+name: Build
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  mac:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup update stable && rustup default stable && rustup target add x86_64-apple-darwin aarch64-apple-darwin
+      - run: cargo test --locked
+      - run: cargo build --release --locked --target x86_64-apple-darwin --target aarch64-apple-darwin
+      - name: Make Red.app
+        run: |
+          mkdir -p Red.app/Contents/MacOS Red.app/Contents/Resources
+          cp Info.plist Red.app/Contents/
+          cp icon/Red.icns Red.app/Contents/Resources/
+          lipo -create -output Red.app/Contents/MacOS/red target/{x86_64,aarch64}-apple-darwin/release/red
+          codesign --force --sign - Red.app
+          ditto -c -k --keepParent Red.app Red-macos-universal.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mac
+          path: Red-macos-universal.zip
+          if-no-files-found: error
+  windows:
+    runs-on: windows-latest
+    env:
+      # Puts the C runtime inside Red.exe, so nothing else has to be installed.
+      RUSTFLAGS: -C target-feature=+crt-static
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup update stable && rustup default stable
+      - run: cargo test --locked
+      - run: cargo build --release --locked
+      - run: Compress-Archive target/release/red.exe Red-windows-x64.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: Red-windows-x64.zip
+          if-no-files-found: error
